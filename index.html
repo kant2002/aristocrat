@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шифр аристократів</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f5f5f5;
+            min-height: 100vh;
+            color: #333;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .cipher-display {
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            font-size: 1.35rem;
+            line-height: 2.4;
+            word-wrap: break-word;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #e8e8e8;
+        }
+
+        .cipher-letter {
+            display: inline-block;
+            text-align: center;
+            margin: 0 1px;
+            font-weight: 500;
+        }
+
+        .cipher-letter.uppercase {
+            color: #1a1a1a;
+        }
+
+        .cipher-letter.lowercase {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .cipher-letter.space {
+            width: 18px;
+        }
+
+        .cipher-letter.punctuation {
+            color: #aaa;
+        }
+
+        .quote-author {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 24px;
+            margin-top: -12px;
+        }
+
+        .frequency-table {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid #e8e8e8;
+        }
+
+        .freq-row {
+            display: grid;
+            grid-template-columns: repeat(26, 1fr);
+            gap: 2px;
+            justify-items: center;
+        }
+
+        .freq-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 8px 0;
+        }
+
+        .freq-letter {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .freq-count {
+            font-size: 0.7rem;
+            color: #999;
+            margin-bottom: 8px;
+            font-weight: 500;
+            min-height: 14px;
+        }
+
+        .freq-input {
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            background: #f8f8f8;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            color: #333;
+            text-transform: uppercase;
+            transition: all 0.15s ease;
+        }
+
+        .freq-input:focus {
+            outline: none;
+            border-color: #999;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+        }
+
+        .freq-input.filled {
+            background: #fff;
+            border-color: #666;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .freq-input.zero {
+            opacity: 0.4;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #555;
+            border: 1.5px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        .timer-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .timer-display {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .timer-display.stopped {
+            color: #22c55e;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .timer-btn {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            background: #f0f0f0;
+            color: #555;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .timer-btn:hover {
+            background: #e5e5e5;
+            border-color: #ccc;
+        }
+
+        .hint-section {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            padding: 16px 24px;
+            text-align: center;
+            margin-bottom: 24px;
+            display: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .hint-section.visible {
+            display: block;
+        }
+
+        #hintText {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .hint-letter {
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .answer-section {
+            background: #fff;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            display: none;
+        }
+
+        .answer-section.visible {
+            display: block;
+        }
+
+        .answer-text {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        .answer-source {
+            color: #888;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 900px) {
+            .freq-row {
+                grid-template-columns: repeat(13, 1fr);
+            }
+            .freq-input {
+                width: 26px;
+                height: 26px;
+                font-size: 0.85rem;
+            }
+            .freq-letter {
+                font-size: 0.9rem;
+            }
+            .cipher-display {
+                font-size: 1.1rem;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .freq-row {
+                grid-template-columns: repeat(9, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Шифр аристократів</h1>
+        <p class="subtitle">Практика для Codebusters</p>
+
+        <div class="timer-bar">
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-controls">
+                <button class="timer-btn" onclick="toggleTimer()" id="timerToggleBtn">Пауза</button>
+                <button class="timer-btn" onclick="resetTimer()">Скинути</button>
+            </div>
+        </div>
+
+        <div class="cipher-display" id="cipherDisplay"></div>
+        <div class="quote-author" id="quoteAuthor"></div>
+
+        <div class="frequency-table">
+            <div class="freq-row" id="frequencyRow"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="newCipher()">Новий шифр</button>
+            <button class="btn btn-secondary" onclick="clearInputs()">Очистити</button>
+            <button class="btn btn-secondary" onclick="giveHint()">Підказка</button>
+            <button class="btn btn-secondary" onclick="toggleAnswer()">Відповідь</button>
+        </div>
+
+        <div class="hint-section" id="hintSection">
+            <span id="hintText"></span>
+        </div>
+
+        <div class="answer-section" id="answerSection">
+            <div class="answer-text" id="answerText"></div>
+            <div class="answer-source" id="answerSource"></div>
+        </div>
+    </div>
+
+    <script>
+        const quotes = [
+            // Наука
+            { text: "Меж наукового пізнання та прогнозів передбачити неможливо", author: "Дмитро Менделєєв" },
+            { text: "Наука — це не все, але наука — це дуже красиво", author: "Роберт Оппенгеймер" },
+            { text: "Наука – це ж насправді і про помилки також. Це окей, якщо щось не вийшло. Негативний результат – це теж знання, яке рухає нас вперед", author: "Юлія Безвершенко" },
+            { text: "У науці двадцятого сторіччя є три великі теми — це атом, ген і комп'ютер", author: "Гаролд Вармус" },
+            { text: "Кожен, хто перестає вчитися, старіє, не важливо, в 20 або 80 років, а будь-який інший, хто продовжує вчитися, залишається молодим. Найважливіше в житті - це зберегти мозок молодим", author: "Генрі Форд" },
+            { text: "Наука є колом однодумців, спільнотою експертів, де ти довіряєш тому, хто поряд із тобою, де можеш покластися на кожного і не підозрюєш, що хтось щось списує чи перебріхує... Назвати себе науковцем є великим зобов’язанням", author: "Тамара Гундорова" },
+            { text: "Дослідження - це те, що я роблю, коли не знаю, що роблю", author: "Вернер фон Браун" },
+            { text: "Наука - це організоване знання. Мудрість - це організоване життя", author: "Імануїл Кант" },
+            { text: "Наука мусить бути новаторською. Тому наука та бюрократія ведуть невпинну війну.", author: "Френк Герберт" },
+            { text: "Кожен великий прогрес в науці походить від нової сміливості уяви", author: "Джон Дьюі" },
+            { text: "Ні, ви протів науки не ідіть! Без науки, без струменту, без опиту, куди не повернися, нічого не зробиш", author: "Іван Карпенко-Карий" },
+            { text: "Дивіться глибоко в природу, і все буде вам зрозуміло краще", author: "Альберт Ейнштейн" },
+            { text: "Експеримент - це питання, яке наука задає природі", author: "Макс Планк" },
+            { text: "Наука вимагає від людини чесності перед фактами і постійної готовності змінювати свої переконання", author: "Микола Амосов" },
+            { text: "Наука — се найпевніша дорога до правди, хоч і найважча", author: "Агатангел Кримський" },
+            { text: "Народ, що не розвиває науки, не може довго стояти на високому рівні культури", author: "Іван Пулюй" },
+            { text: "Освіта й наука мусять бути основою громадського життя, бо без них немає свободи", author: "Михайло Драгоманов" },
+            { text: "Пізнай себе, то пізнаєш світ, і знайдеш у собі силу, що керує всім", author: "Григорій Сковорода" },
+            { text: "Наукова думка є планетним явищем, яке змінює біосферу і переводить її в новий стан — ноосферу", author: "Володимир Вернадський" },
+            // Література
+            { text: "Учітесь, читайте, і чужому научайтесь, й свого не цурайтесь", author: "Тарас Шевченко" },
+            { text: "Книги — морська глибина: хто в них пірне аж до дна, той, хоч і труду мав досить, дивнії перли виносить", author: "Іван Франко" },
+            { text: "Це були найкращі часи, це були найгірші часи", author: "Чарльз Диккенс" },
+            { text: "Бути чи не бути - ось у чому питання", author: "Вільям Шекспір" },
+            { text: "Слово, моя ти єдиная зброє, ми не повинні загинуть обоє!", author: "Леся Українка" },
+            { text: "Народ без своєї літератури — се народ без душі, без живого серця", author: "Пантелеймон Куліш" },
+            { text: "Література є дзеркалом життя народу, його звичаїв, вірувань і думок", author: "Іван Нечуй-Левицький" },
+            { text: "Письменство — це не тільки талант, але й велика праця над душею і словом", author: "Ольга Кобилянська" },
+            { text: "Перо могутніше за меч", author: "Едвард Балвер-Літтон" },
+            { text: "Всі тварини рівні, але деякі тварини більш рівні за інших", author: "Джордж Орвелл" },
+            { text: "Це далеко більш благородна справа, яку я роблю, ніж та, яку я коли-небудь робив", author: "Чарльз Диккенс" },
+            { text: "Література повинна бути відбитком життя, але не мертвим дзеркалом, а творчим відображенням", author: "Михайло Коцюбинський" },
+            { text: "Я писав так, щоб кожне слово боліло, як рана", author: "Василь Стефаник" },
+            { text: "Як парость виноградної лози, плекайте мову. Пильно й ненастанно політь бур’ян", author: "Максим Рильський" },
+            { text: "Народ, що не знає своєї історії, є народ сліпців", author: "Олександр Довженко" },
+            { text: "Нації вмирають не від інфаркту. Спочатку їм відбирає мову", author: "Ліна Костенко" },
+            { text: "Як добре те, що смерті не боюсь я і не питаю, чи тяжкий мій хрест", author: "Василь Стус" },
+            { text: "Література — це спосіб говорити правду, коли інші способи вже не працюють", author: "Юрій Андрухович" },
+            // Філософія
+            { text: "Невивчене життя не варте того, щоб його жити", author: "Сократ" },
+            { text: "Я знаю, що я нічого не знаю", author: "Сократ" },
+            { text: "Той, у кого є причина жити, може витримати майже будь-як", author: "Фредерік Ніцше" },
+            { text: "Єдина істинна мудрість - це знати, що ти нічого не знаєш", author: "Сократ" },
+            { text: "Ми - те, що ми робимо постійно. Отже, досконалість - це не дія, а звичка", author: "Аристотель" },
+            { text: "Розум - це все. Те, що ви думаєте, ви стаєте", author: "Будда" },
+            { text: "Пізнай себе, то пізнаєш увесь світ; і коли пізнаєш себе, тоді знайдеш у собі силу, що керує всім", author: "Григорій Сковорода" },
+            { text: "Неможливо двічі ввійти в ту саму річку", author: "Геракліт" },
+            { text: "Сутності не повинні множитися без необхідності", author: "Вільям Окем" },
+            { text: "Людина за своєю природою - істота політична", author: "Аристотель" },
+            { text: "Свобода полягає в тому, щоб робити те, що бажаєш", author: "Джон Стюарт Міл" },
+            { text: "Не той дурний, хто не знає, а той, хто знати не хоче, бо в небажанні знання криється справжня темрява", author: "Григорій Сковорода" },
+            { text: "Серце є осередком духовного життя людини, і в ньому зароджуються ті думки, які визначають її вчинки", author: "Памфіл Юркевич" },
+            { text: "Людина створена для щастя, як птах для польоту, але це щастя здобувається працею і розумом", author: "Іван Франко" },
+            { text: "Немає свободи без науки і знання, бо тільки просвітлена людина може бути по-справжньому вільною", author: "Михайло Драгоманов" },
+            { text: "Людство, взяте в цілому, стає потужною геологічною силою, і перед ним постає питання про перебудову біосфери", author: "Володимир Вернадський" },
+            { text: "Культура є способом буття людини у світі, а філософія — способом її самопізнання", author: "Сергій Кримський" },
+            { text: "Людина стає особистістю лише тоді, коли вона усвідомлює свою відповідальність перед іншими", author: "Мирослав Попович" },
+            // Історія
+            { text: "Ті, які не можуть пам'ятати про минуле, приречені його повторити", author: "Джордж Санта-Яна" },
+            { text: "Прийшов, побачив, переміг", author: "Юлій Цезар" },
+            { text: "Дайте мені волю або смерть", author: "Патрік Генрі" },
+            { text: "Єдине, що необхідно для тріумфу зла - це щоб добрі люди нічого не робили", author: "Едмунд Бурке" },
+            { text: "Історію пишуть переможці", author: "Вінстон Черчиль" },
+            { text: "Питай не про те, що твоя країна може зробити для тебе, а про те, що ти можеш зробити для своєї країни", author: "Джон Ф. Кенеді" },
+            { text: "Я маю мрію, що одного дня цей нарід піднеметься", author: "Мартін Лютер Кінг мл." },
+            { text: "Ми боротимемося на пляжах, ми ніколи не здадимся", author: "Вінстон Черчиль" },
+            { text: "Дім, розділений сам на себя, не може стояти", author: "Абрахам Лінкольн" },
+            { text: "Влада корумпує, абсолютна влада корумпує абсолютно", author: "Лорд Ектон" },
+            { text: "Кістка кинута", author: "Юлій Цезар" },
+            { text: "Історія України-Руси є не тільки історією держави, але й історією народу, його культури та духовного життя", author: "Михайло Грушевський" },
+            { text: "Історія запорозьких козаків є невичерпним джерелом для розуміння духу українського народу", author: "Дмитро Яворницький" },
+            { text: "Історія України є історією боротьби за свою державність і культурну самобутність", author: "Іван Крип’якевич" },
+            { text: "Історія не є просто оповіддю про минуле, вона формує ідентичність і впливає на політичні рішення.", author: "Сергій Плохій" },
+            { text: "Історія — це не просто минуле, це пам’ять, яка формує нас і визначає наш шлях у майбутнє", author: "Ліна Костенко" },
+            // Математика
+            { text: "Математика - королева наук, а теорія чисел - королева математики", author: "Карл Гаус" },
+            { text: "Чиста математика - це своєю мірою поезія логічних ідей", author: "Карл Гаус" },
+            { text: "Книга природи написана мовою математики", author: "Галілео Галілей" },
+            { text: "Не турбуйтеся зі своїми труднощами з математики. Впевняю вас, мої трудніші", author: "Карл Гаус" },
+            { text: "Математика - це музика розуму", author: "Джеймс Джозеф Сільвестр" },
+            { text: "В математиці ви не розумієте речі, ви просто звикаєте до них", author: "Джон фон Нейман" },
+            { text: "Сутність математики полягає в її свободі", author: "Георг Кантор" },
+            { text: "У гудінні струн є геометрія, у розставленні сфер - музика", author: "Піфагор" },
+            { text: "Математика не знає рас та географічних кордонів", author: "Девід Гільберт" },
+            { text: "Очевидне - найнебезпечніше слово в математиці", author: "Ерік Темпл Белл" },
+            { text: "Математика є наука точна, і в ній немає місця для довільних припущень, а тільки для строгих доведень і ясних понять", author: "Михайло Остроградський" },
+            { text: "Теорія чисел є однією з найглибших галузей математики, яка вимагає не лише знань, а й великої творчої інтуїції", author: "Георгій Вороний" },
+            { text: "Математика є мовою науки, і без її глибокого розуміння неможливо осягнути закони природи", author: "Михайло Кравчук" },
+            { text: "Строгість у математиці є основою істини, і тільки через неї можна досягти справжнього знання", author: "Сергій Бернштейн" },
+            { text: "Розвиток математичної науки є необхідною умовою розвитку всієї системи освіти і культури народу", author: "Володимир Левицький" },
+            { text: "Прикладна математика відкриває шлях до розуміння складних процесів у природі та техніці", author: "Юрій Митропольський" },
+            { text: "Математичні методи є основою сучасної кібернетики і обчислювальної техніки", author: "Віктор Глушков" },
+            { text: "Без точних математичних розрахунків неможливий розвиток ракетної техніки і освоєння космосу", author: "Валентин Глушко" },
+            { text: "Математичне моделювання стало універсальним інструментом сучасної науки і техніки", author: "Борис Патон" },
+            { text: "Стійкість руху є фундаментальним поняттям математики і механіки", author: "Олександр Ляпунов" },
+            { text: "Математика є основою теоретичної фізики і визначає її розвиток", author: "Микола Боголюбов" },
+            { text: "Розрахунки є тим інструментом, який дозволяє людині проникати в закони Всесвіту", author: "Юрій Кондратюк" },
+            // Технологія
+            { text: "Технологія найкраща, коли вона об'єднує людей", author: "Мэтт Мулленвег" },
+            { text: "Будь-яка досить розвинута технологія невідрізна від магії", author: "Артур Кларк" },
+            { text: "Стало гірко очевидним, що наша технологія перевищила нашу людяність", author: "Альберт Ейнштейн" },
+            { text: "Інновація розрізняє лідера й послідовника", author: "Стив Джобс" },
+            { text: "Найкращий спосіб передбачити майбутнє - винайти його", author: "Ейлан Кей" },
+            { text: "Програмне забезпечення їсть світ", author: "Марк Андреєсен" },
+            { text: "Простота - це вищий ступінь розвитку", author: "Леонардо да Вінчі" },
+            { text: "Слова дешеві - покажи мені код", author: "Лайнус Торвальдс" },
+            { text: "Єдиний спосіб робити чудову роботу - це любити те, що ти робиш", author: "Стив Джобс" },
+            { text: "Будь голодним, будь дурним", author: "Стив Джобс" },
+            // Природа
+            { text: "У кожній прогулянці з природою отримуєш набагато більше, ніж шукаєш", author: "Джон Мюїр" },
+            { text: "Земля має музику для тих, хто слухає", author: "Уільям Шекспір" },
+            { text: "Природа не квапиться, але все здійснюється", author: "Лао Цзы" },
+            { text: "Найчистіший шлях у всесвіт лежить крізь лісову дикість", author: "Джон Мюїр" },
+            { text: "Прийми темп природи - її секрет - терпіння", author: "Ральф Уолдо Емерсон" },
+            { text: "Гори кличуть, і я повинен іти", author: "Джон Мюїр" },
+            { text: "Природа завжди носить кольори духу", author: "Ральф Уолдо Емерсон" },
+            { text: "Вивчай природу, люби природу, будь близьким до природи - вона ніколи не підведе тебе", author: "Франк Ллойд Райт" },
+            { text: "Поезія землі ніколи не вмирає", author: "Джон Кітс" },
+            { text: "Ми не спадкуємо Землю від наших предків - ми позичаємо її у наших дітей", author: "Переклад національного пророку" },
+            // Мудрість
+            { text: "Подорож у тисячу миль починається з одного кроку", author: "Лао Цзы" },
+            { text: "Знання говорить, але мудрість слухає", author: "Джимі Гендрікс" },
+            { text: "Дурний вважає себе мудрим, але мудра людина знає, що вона дурна", author: "Уільям Шекспір" },
+            { text: "Перетвори свої рани на мудрість", author: "Апрах Винфрей" },
+            { text: "Це ознака освіченої розумної людини - мати можливість розважати думку, не приймаючи її", author: "Аристотель" },
+            { text: "Міра інтелекту - здатність змінюватися", author: "Альберт Ейнштейн" },
+            { text: "Пізнання себе - це початок всієї мудрості", author: "Аристотель" },
+            { text: "Інвестиція в знання приносить найкращі відсотки", author: "Бенджамін Франклін" },
+            { text: "Терпіння супутниця мудрості", author: "Святий Августин" },
+            { text: "Той, хто знає інших - мудр. Той, хто знає себе - освічений", author: "Лао Цзы" },
+            // Гумор
+            { text: "Я настільки розумний, що інколи не розумію жодного слова з того, що кажу", author: "Оскар Вайльд" },
+            { text: "Я відмовляюся вступати в будь-який клуб, який би прийняв мене членом", author: "Гручо Маркс" },
+            { text: "День без сонця - це все одно як, знаєте, ніч", author: "Стивен Мартін" },
+            { text: "Є два нескінченних предмети: всесвіт і людська дурість. Щодо першого, я не впевнений", author: "Альберт Ейнштейн" },
+            { text: "Я люблю дедлайни. Люблю звук, як вони пролітають повз мене", author: "Дуглас Адамс" },
+            { text: "Я маю намір жити вічно. Поки що все добре", author: "Стивен Райт" },
+            { text: "Завжди пам'ятай, що ти абсолютно унікальний, як і всі інші", author: "Маргарет Мід" },
+            { text: "Я не програв. Я просто знайшов десять тисяч способів, які не працюють", author: "Томас Едісон" },
+            // Мотивація
+            { text: "Если ты віриш, що можеш - ти вже на половині шляху", author: "Теодор Рузвельт" },
+            { text: "Успіх не є остаточним, невдача не є фатальною - це мужність продовжувати, що має значення", author: "Вінстон Черчіл" },
+            { text: "Не важливо, наскільки повільно ти рухаєшся, якщо ти не зупиняєшся", author: "Конфуцій" },
+            { text: "Майбутнє належить тим, хто вірить у красу своїх мрій", author: "Еленор Рузвельт" },
+            { text: "Намагайся бути не успішним, а цінним", author: "Альберт Ейнштейн" },
+            { text: "Найкращий час садити дерево був двадцять років тому. Другий найкращий час - зараз", author: "Китайський прислів'я" },
+            { text: "Твій час обмежений - не витрачай його, живучи чужим життям", author: "Стивен Джобс" },
+            { text: "Чи думаєш ти, що можеш - чи думаєш, що не можеш - ти правий", author: "Генрі Форд" },
+            { text: "Ти пропускаєш сто відсотків пострілів, які не робиш", author: "Вейн Гретзкі" },
+            { text: "Все, про що ти мріяв, знаходиться по той бік страху", author: "Джордж Еддер" },
+            { text: "Мрій великим і наважься програти", author: "Норман Ваughan" },
+            { text: "Єдина неможлива подорож - це та, яку ти ніколи не розпочиниш", author: "Тоні Роббінс" },
+            { text: "Роби те, що можеш, з тим, що маєш, там, де ти", author: "Теодор Рузвельт" },
+            { text: "Поводися так, ніби те, що ти робиш, робить різницю. Тому що це так", author: "Уїльям Джеймс" },
+            { text: "Я помічаю, що чим більше я працюю, тим більше мені везе", author: "Томас Джефферсон" }
+        ];
+
+        let currentPlaintext = '';
+        let currentCiphertext = '';
+        let currentKey = {};
+        let reverseKey = {};
+        let userGuesses = {};
+        let currentAuthor = '';
+
+        // Змінні таймера
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerRunning = false;
+        let puzzleSolved = false;
+
+        //const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const alphabet = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+        const alphabetLength = alphabet.length;
+
+        function isLetter(char) {
+            return RegExp(/^\p{L}/,'u').test(char)
+            return char >= 'A' && char <= 'Z';
+        }
+
+        function generateRandomKey() {
+            let shuffled = alphabet.split('');
+
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            for (let i = 0; i < alphabetLength; i++) {
+                if (shuffled[i] === alphabet[i]) {
+                    const swapIdx = (i + 1) % alphabetLength;
+                    [shuffled[i], shuffled[swapIdx]] = [shuffled[swapIdx], shuffled[i]];
+                }
+            }
+
+            let key = {};
+            for (let i = 0; i < alphabetLength; i++) {
+                key[alphabet[i]] = shuffled[i];
+            }
+            return key;
+        }
+
+        function encrypt(text, key) {
+            return text.toUpperCase().split('').map(char => {
+                if (isLetter(char)) {
+                    return key[char];
+                }
+                return char;
+            }).join('');
+        }
+
+        function calculateFrequency(text) {
+            let freq = {};
+            for (let i = 0; i < alphabetLength; i++) {
+                freq[alphabet[i]] = 0;
+            }
+            for (let char of text.toUpperCase()) {
+                if (isLetter(char)) {
+                    freq[char]++;
+                }
+            }
+            return freq;
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('cipherDisplay');
+            let html = '';
+
+            for (let char of currentCiphertext) {
+                if (isLetter(char)) {
+                    const guess = userGuesses[char];
+                    if (guess) {
+                        html += `<span class="cipher-letter lowercase">${guess.toLowerCase()}</span>`;
+                    } else {
+                        html += `<span class="cipher-letter uppercase">${char}</span>`;
+                    }
+                } else if (char === ' ') {
+                    html += `<span class="cipher-letter space"> </span>`;
+                } else {
+                    html += `<span class="cipher-letter punctuation">${char}</span>`;
+                }
+            }
+
+            display.innerHTML = html;
+        }
+
+        function createFrequencyTable() {
+            const freq = calculateFrequency(currentCiphertext);
+            const row = document.getElementById('frequencyRow');
+            row.innerHTML = '';
+
+            for (let i = 0; i < alphabetLength; i++) {
+                const letter = alphabet[i];
+                const count = freq[letter];
+
+                const item = document.createElement('div');
+                item.className = 'freq-item';
+
+                const zeroClass = count === 0 ? 'zero' : '';
+
+                item.innerHTML = `
+                    <div class="freq-letter">${letter}</div>
+                    <div class="freq-count">${count > 0 ? count : ''}</div>
+                    <input type="text"
+                           class="freq-input ${zeroClass}"
+                           maxlength="1"
+                           data-cipher="${letter}"
+                           value="${userGuesses[letter] || ''}"
+                           oninput="handleInput(this)"
+                           onkeydown="handleKeydown(event, this)">
+                `;
+
+                row.appendChild(item);
+            }
+        }
+
+        function handleInput(input) {
+            const cipher = input.dataset.cipher;
+            const value = input.value.toUpperCase();
+
+            if (value && (!isLetter(value))) {
+                input.value = '';
+                return;
+            }
+
+            if (value) {
+                userGuesses[cipher] = value;
+                input.classList.add('filled');
+            } else {
+                delete userGuesses[cipher];
+                input.classList.remove('filled');
+            }
+
+            updateDisplay();
+            checkSolved();
+        }
+
+        function handleKeydown(event, input) {
+            if (event.key === 'Tab' || event.key === 'Enter') {
+                return;
+            }
+        }
+
+        function newCipher() {
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            currentPlaintext = quote.text.toUpperCase();
+            currentKey = generateRandomKey();
+
+            reverseKey = {};
+            for (let [p, c] of Object.entries(currentKey)) {
+                reverseKey[c] = p;
+            }
+
+            currentCiphertext = encrypt(quote.text, currentKey);
+            userGuesses = {};
+            currentAuthor = quote.author;
+
+            document.getElementById('quoteAuthor').textContent = `— ${currentAuthor}`;
+            document.getElementById('answerText').textContent = currentPlaintext;
+            document.getElementById('answerSource').textContent = `— ${quote.author}`;
+            document.getElementById('answerSection').classList.remove('visible');
+            document.getElementById('hintSection').classList.remove('visible');
+
+            // Reset and start timer
+            stopTimer();
+            timerSeconds = 0;
+            puzzleSolved = false;
+            updateTimerDisplay();
+            document.getElementById('timerDisplay').classList.remove('stopped');
+            startTimer();
+
+            createFrequencyTable();
+            updateDisplay();
+        }
+
+        function clearInputs() {
+            userGuesses = {};
+            const inputs = document.querySelectorAll('.freq-input');
+            inputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            updateDisplay();
+        }
+
+        function toggleAnswer() {
+            const section = document.getElementById('answerSection');
+            section.classList.toggle('visible');
+        }
+
+        function giveHint() {
+            // Знайти літери шифру, які ще не розгадані
+            const freq = calculateFrequency(currentCiphertext);
+            const unguessed = [];
+
+            for (let letter in freq) {
+                if (freq[letter] > 0 && !userGuesses[letter]) {
+                    unguessed.push({ cipher: letter, plain: reverseKey[letter], count: freq[letter] });
+                }
+            }
+
+            if (unguessed.length === 0) {
+                document.getElementById('hintText').textContent = "Усі літери вже розгадані!";
+                document.getElementById('hintSection').classList.add('visible');
+                return;
+            }
+
+            // Вибрати випадкову неродгадану літеру (з перевагою до частіших)
+            unguessed.sort((a, b) => b.count - a.count);
+            const hint = unguessed[Math.floor(Math.random() * Math.min(3, unguessed.length))];
+
+            // Автоматичне заповнення підказки
+            userGuesses[hint.cipher] = hint.plain;
+
+            // Оновити поле введення
+            const input = document.querySelector(`input[data-cipher="${hint.cipher}"]`);
+            if (input) {
+                input.value = hint.plain;
+                input.classList.add('filled');
+            }
+
+            document.getElementById('hintText').innerHTML =
+                `<span class="hint-letter">${hint.cipher}</span> = <span class="hint-letter">${hint.plain}</span>`;
+            document.getElementById('hintSection').classList.add('visible');
+
+            updateDisplay();
+            checkSolved();
+        }
+
+        // Функції таймера
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+        }
+
+        function startTimer() {
+            if (timerRunning || puzzleSolved) return;
+            timerRunning = true;
+            document.getElementById('timerToggleBtn').textContent = 'Пауза';
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            timerRunning = false;
+            document.getElementById('timerToggleBtn').textContent = 'Продовжити';
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function toggleTimer() {
+            if (puzzleSolved) return;
+            if (timerRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerSeconds = 0;
+            puzzleSolved = false;
+            updateTimerDisplay();
+            document.getElementById('timerDisplay').classList.remove('stopped');
+            document.getElementById('timerToggleBtn').textContent = 'Пауза';
+            startTimer();
+        }
+
+        function checkSolved() {
+            if (puzzleSolved) return;
+
+            // Перевірити чи всі літери в шифру правильно розгадані
+            const freq = calculateFrequency(currentCiphertext);
+
+            for (let letter in freq) {
+                if (freq[letter] > 0) {
+                    if (!userGuesses[letter] || userGuesses[letter] !== reverseKey[letter]) {
+                        return false;
+                    }
+                }
+            }
+
+            // Головоломка розв'язана!
+            puzzleSolved = true;
+            stopTimer();
+            document.getElementById('timerDisplay').classList.add('stopped');
+            document.getElementById('timerToggleBtn').textContent = 'Готово!';
+            return true;
+        }
+
+        window.onload = newCipher;
+    </script>
+</body>
+</html>
